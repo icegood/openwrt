@@ -108,6 +108,9 @@ zbtlink,zbt-wg2626|\
 zte,mf283plus)
 	ubootenv_add_uci_config "/dev/mtd1" "0x0" "0x1000" "0x10000"
 	;;
+dlink,dir-620-a1)
+	ubootenv_add_uci_config "/dev/mtd0" "0x5e000" "0x1000" "0x1000"
+	;;
 dna,valokuitu-plus-ex400|\
 genexis,pulse-ex400)
 	ubootenv_add_uci_config "/dev/ubi0_0" "0x0" "0x1f000" "0x1f000" "1"
