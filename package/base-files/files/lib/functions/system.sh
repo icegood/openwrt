@@ -245,6 +245,7 @@ macaddr_add() {
 	local oui=${mac%:*:*:*}
 	local nic=${mac#*:*:*:}
 
+	macaddr_is_valid "$mac" || return
 	nic=$(printf "%06x" $((0x${nic//:/} + val & 0xffffff)) | sed 's/^\(.\{2\}\)\(.\{2\}\)\(.\{2\}\)/\1:\2:\3/')
 	echo $oui:$nic
 }
@@ -268,6 +269,7 @@ macaddr_setbit() {
 	local mac=$1
 	local bit=${2:-0}
 
+	macaddr_is_valid "$mac" || return
 	[ $bit -gt 0 -a $bit -le 48 ] || return
 
 	printf "%012x" $(( 0x${mac//:/} | 2**(48-bit) )) | sed -e 's/\(.\{2\}\)/\1:/g' -e 's/:$//'
@@ -277,19 +279,35 @@ macaddr_unsetbit() {
 	local mac=$1
 	local bit=${2:-0}
 
+	macaddr_is_valid "$mac" || return
 	[ $bit -gt 0 -a $bit -le 48 ] || return
 
 	printf "%012x" $(( 0x${mac//:/} & ~(2**(48-bit)) )) | sed -e 's/\(.\{2\}\)/\1:/g' -e 's/:$//'
 }
 
 macaddr_setbit_la() {
-	macaddr_setbit $1 7
+	macaddr_setbit "$1" 7
 }
 
 macaddr_unsetbit_mc() {
 	local mac=$1
 
+	macaddr_is_valid "$mac" || return
 	printf "%02x:%s" $((0x${mac%%:*} & ~0x01)) ${mac#*:}
+}
+
+macaddr_is_valid() {
+	local mac="$1"
+
+	if [ -z "$mac" ]; then
+		echo "macaddr: empty MAC address" >&2
+		return 1
+	fi
+
+	if [ -z "$(macaddr_canonicalize "$mac")" ]; then
+		echo "macaddr: invalid MAC address '$mac'" >&2
+		return 1
+	fi
 }
 
 macaddr_random() {

@@ -20,7 +20,8 @@ system_config() {
 	}
 
 	echo "$hostname" > /proc/sys/kernel/hostname
-	dmesg ${log_priority:+-n $log_priority} -s $((${log_dmesg_size:-16}*1024))
+	[ -z "$log_priority" -a -z "$log_dmesg_size" ] || \
+		dmesg ${log_priority:+-n $log_priority} ${log_dmesg_size:+-s $(($log_dmesg_size*1024))} >/dev/null
 	echo "$timezone" > /tmp/TZ
 	[ -n "$zonename" ] && [ -f "/usr/share/zoneinfo/${zonename// /_}" ] \
 		&& ln -sf "/usr/share/zoneinfo/${zonename// /_}" /tmp/localtime \
