@@ -22,18 +22,22 @@ endef
 
 define U-Boot/dir-620
   NAME:=D-Link DIR-620 A1 (RT3052, NOR flash)
+  BUILD_DEVICES:=
+  DEFAULT:=y if (TARGET_ramips_rt305x_DEVICE_dlink_dir-620-a1 && !DIR620_TEST_LAYOUT)
   UBOOT_IMAGE:=u-boot-dir620-flash.bin
+  UBOOT_CUSTOMIZE_CONFIG := \
+	--disable DIR620_PROFILE_TEST \
+	--enable DIR620_PROFILE_PROD
 endef
 
 define U-Boot/dir-620-test
-  NAME:=D-Link DIR-620 A1 TEST (base 0x50000)
+  NAME:=D-Link DIR-620 A1 TEST (SPL base 0x50000, firmware base 0x80000)
+  BUILD_DEVICES:=
+  DEFAULT:=y if (TARGET_ramips_rt305x_DEVICE_dlink_dir-620-a1 && DIR620_TEST_LAYOUT)
   UBOOT_IMAGE:=u-boot-dir620-test-flash.bin
   UBOOT_CUSTOMIZE_CONFIG := \
-	--enable DIR620_PROFILE_TEST \
-	--set-val TEXT_BASE 0x80050000 \
-	--set-val SPL_TEXT_BASE 0xa0000000 \
-	--set-val DIR620_FLASH_BASE 0x50000 \
-	--set-str BUILD_TARGET u-boot-dir620-test-flash.bin
+	--disable DIR620_PROFILE_PROD \
+	--enable DIR620_PROFILE_TEST
 endef
 
 UBOOT_TARGETS := dir-620 dir-620-test

@@ -1,0 +1,24 @@
+From: Codex <codex@local>
+Subject: [PATCH] wifi: rt2x00: do not warn on unsupported EEPROM fields
+
+Some rt2800 code paths probe optional EEPROM fields that are not present in
+the EEPROM map for all chipsets. A zero map index already makes these reads
+fall back to word 0; warning with a stack trace is unnecessarily scary on
+boards that temporarily boot without valid calibration data.
+
+Keep the out-of-range enum check as a WARN, but make unsupported per-chipset
+fields a debug message.
+
+--- a/drivers/net/wireless/ralink/rt2x00/rt2800lib.c
++++ b/drivers/net/wireless/ralink/rt2x00/rt2800lib.c
+@@ -428,9 +428,8 @@ static unsigned int rt2800_eeprom_word_i
+ 	 * actual chipset.
+ 	 */
+-	WARN_ONCE(word != EEPROM_CHIP_ID && index == 0,
+-		  "%s: invalid access of EEPROM word %d\n",
+-		  wiphy_name(rt2x00dev->hw->wiphy), word);
++	if (word != EEPROM_CHIP_ID && index == 0)
++		rt2x00_dbg(rt2x00dev, "unsupported EEPROM word %d\n", word);
+ 
+ 	return index;
+ }

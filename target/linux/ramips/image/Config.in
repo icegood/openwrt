@@ -1,0 +1,13 @@
+config DIR620_TEST_LAYOUT
+	bool "Use D-Link DIR-620 A1 test bootloader flash layout"
+	depends on TARGET_ramips_rt305x_DEVICE_dlink_dir-620-a1 || TARGET_DEVICE_ramips_rt305x_DEVICE_dlink_dir-620-a1
+	default n
+	help
+	  Build DIR-620 A1 firmware for the temporary/test U-Boot layout.
+
+	  Production layout places OpenWrt firmware at flash offset 0x30000
+	  and allows an 8000 KiB image.
+
+	  Test layout keeps a test U-Boot at flash offset 0x50000, places
+	  OpenWrt firmware at flash offset 0x80000, and limits the image to
+	  7680 KiB.
