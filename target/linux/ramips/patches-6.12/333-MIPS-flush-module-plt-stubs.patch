@@ -1,0 +1,37 @@
+From: OpenWrt
+Subject: [PATCH] MIPS: flush module PLT stubs after relocation
+
+MIPS modules can need generated PLT stubs for R_MIPS_26 relocations that
+cannot directly reach their target. The stubs are written into separately
+allocated memory, but the module finalization path did not flush those ranges
+before module init code can execute them.
+
+On Ralink MIPS24K this can execute stale I-cache contents and fault with a
+reserved instruction while loading modules such as nft_flow_offload.
+
+--- a/arch/mips/kernel/module.c
++++ b/arch/mips/kernel/module.c
+@@ -21,6 +21,7 @@
+ #include <linux/spinlock.h>
+ #include <linux/jump_label.h>
+ #include <linux/vmalloc.h>
++#include <asm/cacheflush.h>
+ #include <asm/jump_label.h>
+ 
+ struct mips_hi16 {
+@@ -688,6 +689,15 @@ int module_finalize(const Elf_Ehdr *hdr,
+ 		me->arch.virt_plt_tbl = NULL;
+ 	}
+ 
++	if (me->arch.phys_plt_tbl)
++		flush_icache_range((unsigned long)me->arch.phys_plt_tbl,
++				   (unsigned long)me->arch.phys_plt_tbl +
++				   me->arch.phys_plt_offset);
++	if (me->arch.virt_plt_tbl)
++		flush_icache_range((unsigned long)me->arch.virt_plt_tbl,
++				   (unsigned long)me->arch.virt_plt_tbl +
++				   me->arch.virt_plt_offset);
++
+	return 0;
+ }
+ 
