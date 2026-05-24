@@ -162,6 +162,19 @@ endef
 
 PROFILE_SANITIZED := $(call tolower,$(subst DEVICE_,,$(subst $(space),-,$(PROFILE))))
 
+define Image/PruneOldVersioned
+	$(if $(CONFIG_VERSION_CODE_FILENAMES),find "$(BIN_DIR)" -maxdepth 1 -type f \
+		-name "$(VERSION_DIST_SANITIZED)-*-$(BOARD)-$(SUBTARGET)-$(1)" \
+		! -name "$$(notdir $$@)" -delete)
+endef
+
+define Image/PruneOldProfileMetadata
+	$(if $(CONFIG_VERSION_CODE_FILENAMES),find "$(BIN_DIR)" -maxdepth 1 -type f \
+		\( -name "$(VERSION_DIST_SANITIZED)-*-$(BOARD)-$(SUBTARGET)$(if $(PROFILE_SANITIZED),-$(PROFILE_SANITIZED)).manifest" \
+		-o -name "$(VERSION_DIST_SANITIZED)-*-$(BOARD)-$(SUBTARGET)$(if $(PROFILE_SANITIZED),-$(PROFILE_SANITIZED)).bom.cdx.json" \) \
+		-delete)
+endef
+
 ##@
 # @brief Call function for each group of arguments.
 #
@@ -377,6 +390,7 @@ define Image/mkfs/targz
 endef
 
 define Image/Manifest
+	$(call Image/PruneOldProfileMetadata)
 	$(if $(CONFIG_USE_APK), \
 		$(call apk,$(TARGET_DIR_ORIG)) list --quiet --manifest --no-network \
 			--repositories-file /dev/null | sort | sed 's/ / - /'  > \
@@ -677,6 +691,7 @@ define Device/Build/initramfs
   .IGNORE: $(BIN_DIR)/$$(KERNEL_INITRAMFS_IMAGE)
 
   $(BIN_DIR)/$$(KERNEL_INITRAMFS_IMAGE): $(KDIR)/tmp/$$(KERNEL_INITRAMFS_IMAGE)
+	$(call Image/PruneOldVersioned,$(1)-initramfs$$(KERNEL_INITRAMFS_SUFFIX))
 	cp $$^ $$@
 
   $(KDIR)/tmp/$$(KERNEL_INITRAMFS_IMAGE): $(KDIR)/$$(KERNEL_INITRAMFS_NAME)$$(strip \
@@ -781,6 +796,7 @@ endif
   $$(_TARGET): $$(if $$(KERNEL_INSTALL),$(BIN_DIR)/$$(KERNEL_IMAGE))
   $(call Device/Export,$$(KDIR_KERNEL_IMAGE),$(1))
   $(BIN_DIR)/$$(KERNEL_IMAGE): $$(KDIR_KERNEL_IMAGE)
+	$(call Image/PruneOldVersioned,$(1)$$(KERNEL_SUFFIX))
 	cp $$^ $$@
   ifndef IB
     ifdef CONFIG_IB
@@ -818,9 +834,11 @@ define Device/Build/image
   .IGNORE: $(BIN_DIR)/$(call DEVICE_IMG_NAME,$(1),$(2))
 
   $(BIN_DIR)/$(call DEVICE_IMG_NAME,$(1),$(2)).gz: $(KDIR)/tmp/$(call DEVICE_IMG_NAME,$(1),$(2))
+	$(call Image/PruneOldVersioned,$(3)-$(1)-$(2).gz)
 	gzip -c -9n $$^ > $$@
 
   $(BIN_DIR)/$(call DEVICE_IMG_NAME,$(1),$(2)): $(KDIR)/tmp/$(call DEVICE_IMG_NAME,$(1),$(2))
+	$(call Image/PruneOldVersioned,$(3)-$(1)-$(2))
 	cp $$^ $$@
 
   $(BUILD_DIR)/json_info_files/$(call DEVICE_IMG_NAME,$(1),$(2)).json: $(BIN_DIR)/$(call DEVICE_IMG_NAME,$(1),$(2))$$(GZ_SUFFIX)
@@ -878,6 +896,7 @@ define Device/Build/artifact
   .IGNORE: $(BIN_DIR)/$(DEVICE_IMG_PREFIX)-$(1)
 
   $(BIN_DIR)/$(DEVICE_IMG_PREFIX)-$(1): $(KDIR)/tmp/$(DEVICE_IMG_PREFIX)-$(1)
+	$(call Image/PruneOldVersioned,$(2)-$(1))
 	cp $$^ $$@
 
   $(BUILD_DIR)/json_info_files/$(DEVICE_IMG_PREFIX)-$(1).json: $(BIN_DIR)/$(DEVICE_IMG_PREFIX)-$(1)
