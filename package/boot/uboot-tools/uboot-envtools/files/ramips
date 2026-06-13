@@ -109,7 +109,9 @@ zte,mf283plus)
 	ubootenv_add_uci_config "/dev/mtd1" "0x0" "0x1000" "0x10000"
 	;;
 dlink,dir-620-a1)
-	ubootenv_add_uci_config "/dev/mtd0" "0x5e000" "0x1000" "0x1000"
+	env_mtd="$(find_mtd_index 'u-boot-env')"
+	env_sect="$(awk -v mtd="mtd${env_mtd}:" '$1 == mtd { print "0x" $3 }' /proc/mtd)"
+	ubootenv_add_uci_config "/dev/mtd${env_mtd}" "0x0" "0x2000" "$env_sect"
 	;;
 dna,valokuitu-plus-ex400|\
 genexis,pulse-ex400)
