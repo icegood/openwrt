@@ -8,13 +8,27 @@ ETH_NAME=eth0
 
 board_config_update
 board=$(board_name)
-ucidef_add_switch "switch0" "0:lan" "1:lan" "2:lan" "3:wan" "4:wan" "6@${ETH_NAME}"
+
+case "$board" in
+dlink,dir-620-a1)
+	ucidef_add_switch "switch0" \
+		"0:lan" "1:lan" "2:lan" "3:wan" "4:wan2" "6@${ETH_NAME}"
+	ucidef_set_interface "wan2" device "${ETH_NAME}.3" protocol "dhcp"
+	uci -q add_list firewall.@zone[1].network='wan2'
+	;;
+*)
+	ucidef_add_switch "switch0" \
+		"0:lan" "1:lan" "2:lan" "3:wan" "4:wan" "6@${ETH_NAME}"
+	;;
+esac
 
 lan_mac=$(macaddr_setbit_la "$(cat /sys/class/net/${ETH_NAME}/address)")
 wan_mac=$(macaddr_add "$lan_mac" 10)
+wan2_mac=$(macaddr_add "$lan_mac" 11)
 
 [ -n "$lan_mac" ] && ucidef_set_interface_macaddr "lan" $lan_mac
 [ -n "$wan_mac" ] && ucidef_set_interface_macaddr "wan" $wan_mac
+[ -n "$wan2_mac" ] && ucidef_set_interface_macaddr "wan2" $wan2_mac
 [ -n "$label_mac" ] && ucidef_set_label_macaddr $label_mac
 board_config_flush
 
