@@ -461,7 +461,7 @@ define Device/dlink_dir-620-a1
   SOC := rt3050
   IMAGE_SIZE := $$(if $$(CONFIG_DIR620_TEST_LAYOUT),7680k,8000k)
   DEVICE_DTS :=
-  KERNEL := kernel-bin | lzma | uImage lzma
+  KERNEL := kernel-bin | save-kernel-dtb | lzma | uImage lzma
   DEVICE_VENDOR := D-Link
   DEVICE_MODEL := DIR-620
   DEVICE_VARIANT := A1
