@@ -28,6 +28,11 @@ LOADER_PLATFORM := $(ldrplatform-y)
 LOADER_FLASH_START := $(ldrflashstart-y)
 
 define Build/save-kernel-dtb
+	$(if $(CONFIG_VERSION_CODE_FILENAMES), \
+		find $(BIN_DIR) -maxdepth 1 -type f \
+			-name '$(VERSION_DIST_SANITIZED)-*-$(BOARD)-$(SUBTARGET)-$(DEVICE_NAME)-kernel-with-dtb.bin' \
+			! -name '$(DEVICE_IMG_PREFIX)-kernel-with-dtb.bin' \
+			-delete)
 	cp $@ $(BIN_DIR)/$(DEVICE_IMG_PREFIX)-kernel-with-dtb.bin
 endef
 

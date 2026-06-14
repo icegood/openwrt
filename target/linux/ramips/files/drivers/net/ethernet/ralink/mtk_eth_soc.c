@@ -922,6 +922,27 @@ static int fe_poll_rx(struct napi_struct *napi, int budget,
 				 ring->rx_buf_size, DMA_FROM_DEVICE);
 		pktlen = RX_DMA_GET_PLEN0(trxd.rxd2);
 		skb->dev = netdev;
+		if (unlikely(pktlen > skb_tailroom(skb))) {
+			pr_err("DIR620DBG fe_poll_rx: bad pktlen idx=%d done=%d budget=%d pktlen=%u tailroom=%u rx_buf_size=%u frag_size=%u pad=%d rx_intr=0x%08x rxd=0x%px data=0x%px new_data=0x%px dma=0x%08x regs base=0x%08x max=%u calc=%u drx=%u glo=0x%08x int_en=0x%08x int_st=0x%08x desc=%08x/%08x/%08x/%08x\n",
+			       idx, done, budget, pktlen,
+			       (unsigned int)skb_tailroom(skb),
+			       (unsigned int)ring->rx_buf_size,
+			       (unsigned int)ring->frag_size, pad, rx_intr,
+			       rxd, data, new_data, (u32)dma_addr,
+			       fe_reg_r32(FE_REG_RX_BASE_PTR0),
+			       fe_reg_r32(FE_REG_RX_MAX_CNT0),
+			       fe_reg_r32(FE_REG_RX_CALC_IDX0),
+			       fe_reg_r32(FE_REG_RX_DRX_IDX0),
+			       fe_reg_r32(FE_REG_PDMA_GLO_CFG),
+			       fe_reg_r32(FE_REG_FE_INT_ENABLE),
+			       fe_reg_r32(FE_REG_FE_INT_STATUS),
+			       trxd.rxd1, trxd.rxd2, trxd.rxd3, trxd.rxd4);
+			dev_kfree_skb_any(skb);
+			stats->rx_dropped++;
+			ring->rx_data[idx] = new_data;
+			rxd->rxd1 = (unsigned int)dma_addr;
+			goto release_desc;
+		}
 		skb_put(skb, pktlen);
 		if (trxd.rxd4 & checksum_bit)
 			skb->ip_summed = CHECKSUM_UNNECESSARY;
