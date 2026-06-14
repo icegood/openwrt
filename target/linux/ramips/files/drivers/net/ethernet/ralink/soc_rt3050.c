@@ -45,8 +45,7 @@ static void rt305x_init_data(struct fe_soc_data *data,
 
 	priv->flags = FE_FLAG_PADDING_64B | FE_FLAG_PADDING_BUG |
 		FE_FLAG_CALIBRATE_CLK | FE_FLAG_HAS_SWITCH;
-	netdev->hw_features = NETIF_F_SG | NETIF_F_IP_CSUM |
-		NETIF_F_RXCSUM | NETIF_F_HW_VLAN_CTAG_TX;
+	netdev->hw_features = NETIF_F_HW_VLAN_CTAG_TX;
 }
 
 static int rt3050_fwd_config(struct fe_priv *priv)
