@@ -923,20 +923,20 @@ static int fe_poll_rx(struct napi_struct *napi, int budget,
 		pktlen = RX_DMA_GET_PLEN0(trxd.rxd2);
 		skb->dev = netdev;
 		if (unlikely(pktlen > skb_tailroom(skb))) {
-			pr_err("DIR620DBG fe_poll_rx: bad pktlen idx=%d done=%d budget=%d pktlen=%u tailroom=%u rx_buf_size=%u frag_size=%u pad=%d rx_intr=0x%08x rxd=0x%px data=0x%px new_data=0x%px dma=0x%08x regs base=0x%08x max=%u calc=%u drx=%u glo=0x%08x int_en=0x%08x int_st=0x%08x desc=%08x/%08x/%08x/%08x\n",
-			       idx, done, budget, pktlen,
-			       (unsigned int)skb_tailroom(skb),
-			       (unsigned int)ring->rx_buf_size,
-			       (unsigned int)ring->frag_size, pad, rx_intr,
-			       rxd, data, new_data, (u32)dma_addr,
-			       fe_reg_r32(FE_REG_RX_BASE_PTR0),
-			       fe_reg_r32(FE_REG_RX_MAX_CNT0),
-			       fe_reg_r32(FE_REG_RX_CALC_IDX0),
-			       fe_reg_r32(FE_REG_RX_DRX_IDX0),
-			       fe_reg_r32(FE_REG_PDMA_GLO_CFG),
-			       fe_reg_r32(FE_REG_FE_INT_ENABLE),
-			       fe_reg_r32(FE_REG_FE_INT_STATUS),
-			       trxd.rxd1, trxd.rxd2, trxd.rxd3, trxd.rxd4);
+			pr_err_once("DIR620DBG fe_poll_rx: bad pktlen idx=%d done=%d budget=%d pktlen=%u tailroom=%u rx_buf_size=%u frag_size=%u pad=%d rx_intr=0x%08x rxd=0x%px data=0x%px new_data=0x%px dma=0x%08x regs base=0x%08x max=%u calc=%u drx=%u glo=0x%08x int_en=0x%08x int_st=0x%08x desc=%08x/%08x/%08x/%08x\n",
+				    idx, done, budget, pktlen,
+				    (unsigned int)skb_tailroom(skb),
+				    (unsigned int)ring->rx_buf_size,
+				    (unsigned int)ring->frag_size, pad, rx_intr,
+				    rxd, data, new_data, (u32)dma_addr,
+				    fe_reg_r32(FE_REG_RX_BASE_PTR0),
+				    fe_reg_r32(FE_REG_RX_MAX_CNT0),
+				    fe_reg_r32(FE_REG_RX_CALC_IDX0),
+				    fe_reg_r32(FE_REG_RX_DRX_IDX0),
+				    fe_reg_r32(FE_REG_PDMA_GLO_CFG),
+				    fe_reg_r32(FE_REG_FE_INT_ENABLE),
+				    fe_reg_r32(FE_REG_FE_INT_STATUS),
+				    trxd.rxd1, trxd.rxd2, trxd.rxd3, trxd.rxd4);
 			dev_kfree_skb_any(skb);
 			stats->rx_dropped++;
 			ring->rx_data[idx] = new_data;
@@ -1269,7 +1269,28 @@ static int fe_open(struct net_device *dev)
 	struct fe_priv *priv = netdev_priv(dev);
 	unsigned long flags;
 	u32 val;
-	int err;
+	int err, i;
+
+	spin_lock_irqsave(&priv->page_lock, flags);
+	fe_int_disable(priv->soc->tx_int | priv->soc->rx_int);
+	fe_reg_w32(0, FE_REG_DLY_INT_CFG);
+	fe_reg_w32(fe_reg_r32(FE_REG_PDMA_GLO_CFG) &
+		     ~(FE_TX_WB_DDONE | FE_RX_DMA_EN | FE_TX_DMA_EN),
+		     FE_REG_PDMA_GLO_CFG);
+	spin_unlock_irqrestore(&priv->page_lock, flags);
+
+	for (i = 0; i < 10; i++) {
+		if (!(fe_reg_r32(FE_REG_PDMA_GLO_CFG) &
+		      (FE_TX_DMA_BUSY | FE_RX_DMA_BUSY)))
+			break;
+		msleep(20);
+	}
+	if (i == 10)
+		netdev_warn(dev, "PDMA did not stop before ring reset, cfg=%08x\n",
+			    fe_reg_r32(FE_REG_PDMA_GLO_CFG));
+
+	fe_reg_w32(priv->soc->tx_int | priv->soc->rx_int,
+		   FE_REG_FE_INT_STATUS);
 
 	err = fe_init_dma(priv);
 	if (err) {
