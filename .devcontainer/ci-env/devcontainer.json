@@ -14,6 +14,7 @@
 	"/home/ice/external/openwrt_build/under_env/mips_origin_check_openwrt:/workspaces/mips_origin_check_openwrt",
   "--oom-score-adj=1000"
 ],
+  "appPort": ["8080:8080"],
   "remoteUser": "buildbot",
   "customizations": {
     "vscode": {
