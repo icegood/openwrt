@@ -78,7 +78,7 @@
  {
  	static int rootfs_found = 0;
  
-@@ -397,36 +410,28 @@ static void mtd_partition_split(struct m
+@@ -397,37 +410,30 @@ static void mtd_partition_split(struct m
  	if (IS_ENABLED(CONFIG_MTD_SPLIT_FIRMWARE) &&
  	    !strcmp(part->name, SPLIT_FIRMWARE_NAME) &&
  	    !of_property_present(mtd_get_of_node(part), "compatible"))
@@ -99,8 +99,11 @@
  
  	/* the direct offset is expected */
 -	if (offset == MTDPART_OFS_APPEND ||
--	    offset == MTDPART_OFS_NXTBLK)
-+	if (part->offset == MTDPART_OFS_APPEND || part->offset == MTDPART_OFS_NXTBLK)
+-	    offset == MTDPART_OFS_NXTBLK ||
+-	    offset == MTDPART_OFS_RETAIN)
++	if (part->offset == MTDPART_OFS_APPEND ||
++	    part->offset == MTDPART_OFS_NXTBLK ||
++	    part->offset == MTDPART_OFS_RETAIN)
  		return -EINVAL;
  
 -	if (length == MTDPART_SIZ_FULL)
