@@ -12,8 +12,13 @@
 	"/home/ice/external/openwrt_build/under_env/feeds:/workspaces/feeds",
 	"--volume",
 	"/home/ice/external/openwrt_build/under_env/mips_origin_check_openwrt:/workspaces/mips_origin_check_openwrt",
+	"--volume",
+	"/home/ice/external/openwrt_build/under_env/apk-repo:/workspaces/apk-repo:ro",
   "--oom-score-adj=1000"
 ],
+  "containerEnv": {
+	"APK_SIGN_KEY": "/workspaces/apk-repo/private/icegood.pem"
+  },
   "appPort": ["8080:8080"],
   "remoteUser": "buildbot",
   "customizations": {
