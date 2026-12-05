@@ -302,8 +302,10 @@ endef
 define BuildPackage
   $(eval $(Package/Default))
   $(eval $(Package/$(1)))
-  # ICE_GIT changes
-  $(eval ABI_VERSION:=$(ABI_VERSION)$(if $(findstring $(ICE_GIT),$(URL) $(PKG_SOURCE_URL)),.ice,))
+  # ICE_GIT changes: packages built from ICE_GIT sources get the .ice suffix.
+  # If the Makefile sets ICE_PACKAGES, only the packages listed there get it;
+  # the others keep their stock names, so dependents resolve to official ones.
+  $(eval ABI_VERSION:=$(ABI_VERSION)$(if $(and $(findstring $(ICE_GIT),$(URL) $(PKG_SOURCE_URL)),$(if $(ICE_PACKAGES),$(filter $(1),$(ICE_PACKAGES)),1)),.ice,))
   $(eval MAINTAINER:=$(if $(findstring $(ICE_GIT),$(URL)),sivanov <icegood1980@gmail.com>,$(MAINTAINER)))
 
   # Add an implicit self-provide. apk can't handle self provides, be it
