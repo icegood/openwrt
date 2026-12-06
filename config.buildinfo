@@ -5079,10 +5079,10 @@ CONFIG_PACKAGE_libelf=m
 # CONFIG_PACKAGE_libev is not set
 CONFIG_PACKAGE_libevdev=m
 CONFIG_PACKAGE_libevent2=m
-# CONFIG_PACKAGE_libevent2-core is not set
+CONFIG_PACKAGE_libevent2-core=m
 # CONFIG_PACKAGE_libevent2-extra is not set
 # CONFIG_PACKAGE_libevent2-openssl is not set
-# CONFIG_PACKAGE_libevent2-pthreads is not set
+CONFIG_PACKAGE_libevent2-pthreads=m
 # CONFIG_PACKAGE_libexif is not set
 # CONFIG_PACKAGE_libexpat is not set
 # CONFIG_PACKAGE_libexslt is not set
@@ -6044,10 +6044,10 @@ CONFIG_PACKAGE_kmod-pce-autoload=m
 # CONFIG_PACKAGE_opentracker is not set
 # CONFIG_PACKAGE_rtorrent is not set
 # CONFIG_PACKAGE_rtorrent-rpc is not set
-# CONFIG_PACKAGE_transmission-cli is not set
-# CONFIG_PACKAGE_transmission-daemon is not set
-# CONFIG_PACKAGE_transmission-remote is not set
-# CONFIG_PACKAGE_transmission-web is not set
+CONFIG_PACKAGE_transmission-cli=m
+CONFIG_PACKAGE_transmission-daemon=m
+CONFIG_PACKAGE_transmission-remote=m
+CONFIG_PACKAGE_transmission-web=m
 # end of BitTorrent
 
 #
