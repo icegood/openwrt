@@ -5194,11 +5194,11 @@ CONFIG_PACKAGE_libnatpmp=m
 # CONFIG_PACKAGE_libneon is not set
 # CONFIG_PACKAGE_libnet-1.2.x is not set
 # CONFIG_PACKAGE_libnetconf2 is not set
-# CONFIG_PACKAGE_libnetfilter-acct is not set
+CONFIG_PACKAGE_libnetfilter-acct=m
 CONFIG_PACKAGE_libnetfilter-conntrack=m
 # CONFIG_PACKAGE_libnetfilter-cthelper is not set
 # CONFIG_PACKAGE_libnetfilter-cttimeout is not set
-# CONFIG_PACKAGE_libnetfilter-log is not set
+CONFIG_PACKAGE_libnetfilter-log=m
 # CONFIG_PACKAGE_libnetfilter-queue is not set
 CONFIG_PACKAGE_libnettle=m
 
@@ -5250,7 +5250,15 @@ CONFIG_PACKAGE_libnl-tiny=y
 # CONFIG_PACKAGE_libpam is not set
 # CONFIG_PACKAGE_libparted is not set
 # CONFIG_PACKAGE_libpbc is not set
-# CONFIG_PACKAGE_libpcap is not set
+CONFIG_PACKAGE_libpcap=m
+
+#
+# Configuration
+#
+# CONFIG_PCAP_HAS_USB is not set
+# CONFIG_PCAP_HAS_NETFILTER is not set
+# end of Configuration
+
 # CONFIG_PACKAGE_libpci is not set
 # CONFIG_PACKAGE_libpciaccess is not set
 # CONFIG_PACKAGE_libpcre2 is not set
@@ -7129,16 +7137,16 @@ CONFIG_PACKAGE_uclient-fetch=y
 # CONFIG_PACKAGE_udpxy is not set
 CONFIG_PACKAGE_ulogd=m
 # CONFIG_PACKAGE_ulogd-mod-dbi is not set
-# CONFIG_PACKAGE_ulogd-mod-extra is not set
+CONFIG_PACKAGE_ulogd-mod-extra=m
 # CONFIG_PACKAGE_ulogd-mod-json is not set
 # CONFIG_PACKAGE_ulogd-mod-mysql is not set
-# CONFIG_PACKAGE_ulogd-mod-nfacct is not set
-# CONFIG_PACKAGE_ulogd-mod-nfct is not set
-# CONFIG_PACKAGE_ulogd-mod-nflog is not set
-# CONFIG_PACKAGE_ulogd-mod-pcap is not set
+CONFIG_PACKAGE_ulogd-mod-nfacct=m
+CONFIG_PACKAGE_ulogd-mod-nfct=m
+CONFIG_PACKAGE_ulogd-mod-nflog=m
+CONFIG_PACKAGE_ulogd-mod-pcap=m
 # CONFIG_PACKAGE_ulogd-mod-pgsql is not set
 # CONFIG_PACKAGE_ulogd-mod-sqlite is not set
-# CONFIG_PACKAGE_ulogd-mod-syslog is not set
+CONFIG_PACKAGE_ulogd-mod-syslog=m
 # CONFIG_PACKAGE_ulogd-mod-xml is not set
 # CONFIG_PACKAGE_umdns is not set
 # CONFIG_PACKAGE_uneighbord is not set
