@@ -13,9 +13,13 @@ PKG_RELEASE:=1
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL=$(ICE_GIT)/fstools.git
 PKG_MIRROR_HASH:=c266c906cc40b0422f1e74e0118f68bb123c04233dfbf4689847eba74abec4eb
-PKG_SOURCE_DATE:=2026-05-23
-PKG_SOURCE_VERSION:=16718b6e3c0fc7db7be6ae5848db0eae88ac8a8b
+PKG_SOURCE_DATE:=2026-12-06
+PKG_SOURCE_VERSION:=14238f51273c619e58f82c5c2c8675380264e492
 CMAKE_INSTALL:=1
+
+# Only fstools (mount_root, libfstools), block-mount and blockd are ours;
+# snapshot-tool keeps its stock name
+ICE_PACKAGES:=fstools block-mount blockd
 
 PKG_LICENSE:=GPL-2.0
 PKG_LICENSE_FILES:=
