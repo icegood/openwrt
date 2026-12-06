@@ -6,11 +6,15 @@ PKG_RELEASE=1
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL=$(ICE_GIT)/openwrt_libubox.git
 PKG_MIRROR_HASH:=82f1a83069c0636722fc1c57d567a21f8b14d14904c8bf10059d2a467edd2a10
-PKG_SOURCE_DATE:=2026-06-19
-PKG_SOURCE_VERSION:=7dd127841e82eb1cfb61185da37dde7b9bd9ba6d
+PKG_SOURCE_DATE:=2026-12-06
+PKG_SOURCE_VERSION:=d994f0a143eef30d1086cfad97e70683ee9c74b2
 # PKG_ABI_VERSION:=$(call abi_version_str,$(PKG_SOURCE_DATE))
 PKG_ABI_VERSION:=20260213
 CMAKE_INSTALL:=1
+
+# Only libubox (uloop, ulog, usock, udebug) and jshn (uci_json.sh) are ours;
+# libblobmsg-json, libjson-script and libubox-lua keep their stock names
+ICE_PACKAGES:=libubox jshn
 
 PKG_LICENSE:=ISC
 PKG_LICENSE_FILES:=
