@@ -5,12 +5,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=hostapd
-PKG_RELEASE:=6
+PKG_RELEASE:=1
 
-PKG_SOURCE_URL:=$(ICE_GIT)/hostap.git
+PKG_SOURCE_URL:=https://w1.fi/hostap.git
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_DATE:=2025-08-26
-PKG_SOURCE_VERSION:=173ec4b3f74e00a810caf78ceaec06a45b8b2f04
+PKG_SOURCE_DATE:=2026-12-06
+PKG_SOURCE_VERSION:=e5e2a96eda201b72987bcda1aad5dd52e6d363f5
 PKG_MIRROR_HASH:=59ac677093f524ff98588abd9f33805a336a6e929d6814222f0d784c854f2343
 
 PKG_MAINTAINER:=Felix Fietkau <nbd@nbd.name>
@@ -160,11 +160,12 @@ DRV_DEPENDS:=+libnl-tiny
 
 
 define Package/hostapd/Default
+  ABI_VERSION:=.ice
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=WirelessAPD
   TITLE:=IEEE 802.1x Authenticator
-  URL:=$(ICE_GIT)/hostap.git
+  URL:=https://w1.fi/hostapd/
   DEPENDS:=$(DRV_DEPENDS) +hostapd-common $(CORE_DEPENDS)
   EXTRA_DEPENDS:=hostapd-common (=$(PKG_VERSION)-r$(PKG_RELEASE))
   USERID:=network=101:network=101
@@ -267,6 +268,7 @@ endef
 
 
 define Package/wpad/Default
+  ABI_VERSION:=.ice
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=WirelessAPD
@@ -274,7 +276,7 @@ define Package/wpad/Default
   DEPENDS:=$(DRV_DEPENDS) +hostapd-common $(CORE_DEPENDS)
   EXTRA_DEPENDS:=hostapd-common (=$(PKG_VERSION)-r$(PKG_RELEASE))
   USERID:=network=101:network=101
-  URL:=$(ICE_GIT)/hostap.git
+  URL:=https://w1.fi/
   PROVIDES:=hostapd wpa-supplicant
   CONFLICTS:=$(HOSTAPD_PROVIDERS) $(SUPPLICANT_PROVIDERS)
   HOSTAPD_PROVIDERS+=$(1)
@@ -411,11 +413,12 @@ Package/wpad-mesh-mbedtls/description = $(Package/wpad-mesh/description)
 
 
 define Package/wpa-supplicant/Default
+  ABI_VERSION:=.ice
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=WirelessAPD
   TITLE:=WPA Supplicant
-  URL:=$(ICE_GIT)/hostap.git
+  URL:=https://w1.fi/wpa_supplicant/
   DEPENDS:=$(DRV_DEPENDS) +hostapd-common $(CORE_DEPENDS)
   EXTRA_DEPENDS:=hostapd-common (=$(PKG_VERSION)-r$(PKG_RELEASE))
   USERID:=network=101:network=101
@@ -462,6 +465,7 @@ $(call Package/wpa-supplicant/Default,$(1))
 endef
 
 define Package/wpa-supplicant-mesh/Default
+  ABI_VERSION:=.ice
 $(call Package/wpa-supplicant/Default,$(1))
   DEPENDS+=@(!TARGET_uml||BROKEN)
   PROVIDES+=wpa-supplicant-mesh
@@ -502,6 +506,7 @@ endef
 
 
 define Package/hostapd-common
+  ABI_VERSION:=.ice
   TITLE:=hostapd/wpa_supplicant common support files
   SECTION:=net
   CATEGORY:=Network
@@ -509,11 +514,12 @@ define Package/hostapd-common
 endef
 
 define Package/hostapd-utils
+  ABI_VERSION:=.ice
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=WirelessAPD
   TITLE:=IEEE 802.1x Authenticator (utils)
-  URL:=$(ICE_GIT)/hostap.git
+  URL:=https://w1.fi/hostapd/
   DEPENDS:=@$(subst $(space),||,$(foreach pkg,$(HOSTAPD_PROVIDERS),PACKAGE_$(pkg)))
   VARIANT:=*
 endef
@@ -524,6 +530,7 @@ define Package/hostapd-utils/description
 endef
 
 define Package/wpa-cli
+  ABI_VERSION:=.ice
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=WirelessAPD
@@ -533,6 +540,7 @@ define Package/wpa-cli
 endef
 
 define Package/eapol-test/Default
+  ABI_VERSION:=.ice
   TITLE:=802.1x auth test utility
   SECTION:=net
   SUBMENU:=WirelessAPD
